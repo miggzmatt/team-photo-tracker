@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Photo Tracker</title>
+
+<style>
+:root {
+  --primary: #087f70;
+  --dark: #153b36;
+  --muted: #718096;
+  --bg: #f3f7f6;
+  --border: #e2e8f0;
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: #1e293b;
+}
+
+header {
+  background: var(--dark);
+  color: white;
+  padding: 22px;
+}
+
+.header-inner {
+  max-width: 1050px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.logo {
+  font-size: 32px;
+}
+
+header h1 {
+  font-size: 20px;
+  margin: 0 0 5px;
+}
+
+header p {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+main {
+  max-width: 1050px;
+  margin: 35px auto;
+  padding: 0 18px;
+}
+
+.intro {
+  margin-bottom: 25px;
+}
+
+.intro h2 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.intro p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.035);
+}
+
+.card h3 {
+  margin: 0 0 20px;
+  font-size: 17px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 18px 0 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 15px;
+  background: white;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #a7d9d0;
+  border-color: var(--primary);
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.team {
+  padding: 13px 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 13px;
+  background: white;
+}
+
+.team.selected {
+  background: #e5f5f1;
+  border: 2px solid var(--primary);
+  color: var(--dark);
+  font-weight: bold;
+}
+
+.upload-area {
+  border: 2px dashed #b7c9c5;
+  border-radius: 13px;
+  padding: 25px 15px;
+  text-align: center;
+  background: #f9fcfb;
+}
+
+.upload-area .camera {
+  font-size: 34px;
+}
+
+.upload-area p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.upload-area input {
+  border: 0;
+  padding: 8px;
+}
+
+#preview {
+  display: none;
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  margin-top: 15px;
+  border-radius: 10px;
+}
+
+.optional {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 20px;
+}
+
+.optional h3 {
+  margin-bottom: 4px;
+}
+
+.optional p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.submit {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  padding: 16px;
+  margin-top: 23px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: #066b5e;
+}
+
+.submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#status {
+  display: none;
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+#status.error {
+  display: block;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+#status.success {
+  display: block;
+  background: #dcfce7;
+  color: #166534;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media(max-width:700px) {
+  .layout { grid-template-columns: 1fr; }
+  main { margin-top: 22px; }
+  .card { padding: 19px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">📸</div>
+    <div>
+      <h1>Team Photo Tracker</h1>
+      <p>Photo & Transaction Management</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Team Submission</h2>
+    <p>Submit your team's activity photos and transaction information.</p>
+  </section>
+
+  <div class="layout">
+
+    <section class="card">
+      <h3>1. Select Your Team</h3>
+      <div class="teams" id="teams"></div>
+
+      <label for="activityDate">Activity Date *</label>
+      <input type="date" id="activityDate" required>
+    </section>
+
+    <section class="card">
+      <h3>2. Upload Activity Photo</h3>
+
+      <div class="upload-area">
+        <div class="camera">📷</div>
+        <strong>Choose your photo</strong>
+        <p>JPG, PNG or WEBP · Maximum 10 MB</p>
+        <input type="file" id="photo"
+          accept="image/jpeg,image/png,image/webp">
+        <img id="preview" alt="Photo preview">
+      </div>
+
+      <div class="optional">
+        <h3>3. Payment Information</h3>
+        <p>Optional fields</p>
+
+        <label for="payment">Payment Method</label>
+        <select id="payment">
+          <option value="">Select payment method</option>
+          <option value="EWallet">EWallet</option>
+          <option value="Cash">Cash</option>
+          <option value="Bank">Bank</option>
+        </select>
+
+        <label for="transaction">Transaction ID</label>
+        <input id="transaction"
+          type="text" placeholder="Enter transaction reference">
+      </div>
+
+      <button class="submit" id="submit" disabled>
+        SUBMIT PHOTO
+      </button>
+
+      <div id="status"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>Team Photo Tracker · Version 2.0</footer>
+
+<script>
+const teamNames = [
+  "Team Sunday",
+  "Team Monday",
+  "Team Tuesday",
+  "Team Wednesday",
+  "Team Thursday",
+  "Team Friday",
+  "Team Saturday"
+];
+
+let selectedTeam = "";
+const teamContainer = document.getElementById("teams");
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+const submit = document.getElementById("submit");
+const statusBox = document.getElementById("status");
+
+teamNames.forEach(name => {
+  const item = document.createElement("div");
+  item.className = "team";
+  item.textContent = name;
+
+  item.addEventListener("click", () => {
+    selectedTeam = name;
+    document.querySelectorAll(".team").forEach(el =>
+      el.classList.remove("selected")
+    );
+    item.classList.add("selected");
+  });
+
+  teamContainer.appendChild(item);
+});
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  preview.style.display = "none";
+  submit.disabled = true;
+
+  if (!file) return;
+
+  if (file.size > 10 * 1024 * 1024) {
+    showError("Photo must not exceed 10 MB.");
+    photoInput.value = "";
+    return;
+  }
+
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    showError("Please select a JPG, PNG or WEBP image.");
+    photoInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = event => {
+    preview.src = event.target.result;
+    preview.style.display = "block";
+    submit.disabled = false;
+  };
+
+  reader.readAsDataURL(file);
+});
+
+submit.addEventListener("click", () => {
+  if (!selectedTeam) {
+    showError("Please select your team.");
+    return;
+  }
+
+  if (!document.getElementById("activityDate").value) {
+    showError("Please select the activity date.");
+    return;
+  }
+
+  if (!photoInput.files.length) {
+    showError("Please select a photo.");
+    return;
+  }
+
+  showError("The V2 upload service is not connected yet. Your V1 tracker remains available for submissions.");
+});
+
+function showError(message) {
+  statusBox.className = "error";
+  statusBox.textContent = message;
+}
+</script>
+
+</body>
+</html>
